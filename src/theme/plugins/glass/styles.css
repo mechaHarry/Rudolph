@@ -1,0 +1,37 @@
+/* Apple Liquid Glass-inspired compatibility theme. Original references: getdesign.md/apple/design-md and Apple HIG Liquid Glass.
+   Effects that cannot be expressed through the semantic token contract. */
+body.theme-glass .card {
+  border: 1px solid rgba(255,255,255,.12);
+  border-top-color: rgba(255,255,255,.18);
+  box-shadow: 0 4px 24px rgba(0,0,0,.5), inset 0 .5px 0 rgba(255,255,255,.08);
+}
+
+body.theme-glass .card:hover {
+  box-shadow: 0 6px 28px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.06) inset;
+}
+
+body.theme-glass .chart-tooltip {
+  background: rgba(255,255,255,.12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 8px 32px rgba(0,0,0,.4),
+              inset 0 .5px 0 rgba(255,255,255,.15);
+}
+
+body.theme-glass.mode-light .card {
+  border: 1px solid rgba(32,45,68,.12);
+  border-top-color: rgba(255,255,255,.95);
+  box-shadow: 0 8px 28px rgba(30,42,64,.14), inset 0 .5px 0 rgba(255,255,255,.95);
+}
+
+body.theme-glass.mode-light .card:hover {
+  box-shadow: 0 10px 32px rgba(30,42,64,.18), 0 1px 0 rgba(255,255,255,.95) inset;
+}
+
+body.theme-glass.mode-light .chart-tooltip {
+  background: rgba(255,255,255,.88);
+  border: 1px solid rgba(32,45,68,.16);
+  box-shadow: 0 14px 36px rgba(30,42,64,.18),
+              inset 0 .5px 0 rgba(255,255,255,.9);
+}

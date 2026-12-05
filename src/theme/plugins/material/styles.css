@@ -1,0 +1,45 @@
+/* Google Material 3-inspired compatibility theme. Original reference: m3.material.io.
+   Effects that cannot be expressed through the semantic token contract. */
+body.theme-material .card {
+  border: none;
+  box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15);
+}
+
+body.theme-material .card:hover {
+  box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15);
+  background: #211f26;
+}
+
+body.theme-material header {
+  border: none;
+  box-shadow: 0 1px 2px rgba(0,0,0,.3);
+}
+
+body.theme-material .stat-pill {
+  border-radius: 8px;
+}
+
+body.theme-material .ticker-btn,
+body.theme-material .icon-btn {
+  border-radius: 20px;
+  border-color: var(--border);
+}
+
+body.theme-material .ticker-panel,
+body.theme-material .theme-menu,
+body.theme-material .widget-menu {
+  border-radius: 12px;
+}
+
+body.theme-material.mode-light .card {
+  box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 1px 3px 1px rgba(0,0,0,.08);
+}
+
+body.theme-material.mode-light .card:hover {
+  box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 2px 6px 2px rgba(0,0,0,.08);
+  background: #fef7ff;
+}
+
+body.theme-material.mode-light header {
+  box-shadow: 0 1px 2px rgba(0,0,0,.12);
+}

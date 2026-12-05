@@ -136,9 +136,18 @@ var DEFAULT_APPEARANCE_PREFERENCE = 'auto';
 var THEME_FAMILIES = ['oneui', 'glass', 'webex', 'fluent', 'material', 'carbon'];
 var APPEARANCE_PREFERENCES = ['auto', 'light', 'dark'];
 
+function cssLengthInPixels(value, bodyFontSize, rootFontSize) {
+  var amount = parseFloat(value);
+  if (!isFinite(amount)) return null;
+  if (/rem\s*$/.test(value)) return amount * (parseFloat(rootFontSize) || 16);
+  if (/em\s*$/.test(value)) return amount * (parseFloat(bodyFontSize) || 16);
+  return amount;
+}
+
 function getThemeColors() {
   var cs = getComputedStyle(document.body);
-  var rSm = parseInt(cs.getPropertyValue('--radius-sm'), 10);
+  var rootStyles = document.documentElement ? getComputedStyle(document.documentElement) : cs;
+  var rSm = cssLengthInPixels(cs.getPropertyValue('--radius-sm'), cs.fontSize, rootStyles.fontSize);
   return {
     text:      cs.getPropertyValue('--text').trim(),
     accent:    cs.getPropertyValue('--accent').trim(),
@@ -148,7 +157,7 @@ function getThemeColors() {
     green:     cs.getPropertyValue('--green').trim(),
     red:       cs.getPropertyValue('--red').trim(),
     gridLine:  cs.getPropertyValue('--grid-line').trim(),
-    radiusSm:  isNaN(rSm) ? 12 : rSm,
+    radiusSm:  rSm === null ? 12 : rSm,
     font:      cs.getPropertyValue('--font').trim(),
     fontMono:  cs.getPropertyValue('--font-mono').trim(),
   };
@@ -2565,8 +2574,9 @@ function resizeAllCharts() {
 }
 
 function getThemeGap() {
-  var v = getComputedStyle(document.body).getPropertyValue('--gap-grid').trim();
-  return parseInt(v, 10) || 8;
+  var styles = getComputedStyle(document.body);
+  var rootStyles = document.documentElement ? getComputedStyle(document.documentElement) : styles;
+  return cssLengthInPixels(styles.getPropertyValue('--gap-grid').trim(), styles.fontSize, rootStyles.fontSize) || 8;
 }
 
 function getMaxRow(layout) {
@@ -3082,6 +3092,7 @@ return {
     buildHeaderPriceHtml: buildHeaderPriceHtml,
     buildThemeState: buildThemeState,
     calculateCellHeight: calculateCellHeight,
+    cssLengthInPixels: cssLengthInPixels,
     safeHttpsUrl: safeHttpsUrl,
     normalizeNewsItems: normalizeNewsItems,
     normalizeNewsTimestamp: normalizeNewsTimestamp,

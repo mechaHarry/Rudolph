@@ -128,11 +128,19 @@ function gridOverlaps(nodes) {
   return pairs;
 }
 
-function cssRuleBlock(css, selector) {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = css.match(new RegExp(escaped + '\\s*\\{([\\s\\S]*?)\\n\\}'));
-  assert.ok(match, `Missing CSS rule for ${selector}`);
-  return match[1];
+function loadThemeTokens(family) {
+  function load(file) {
+    const exports = {};
+    const source = fs.readFileSync(file, 'utf8');
+    vm.runInNewContext(ts.transpileModule(source, {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    }).outputText, {
+      exports,
+      require: (specifier) => load(path.resolve(path.dirname(file), specifier + '.ts')),
+    }, { filename: file });
+    return exports;
+  }
+  return load(path.join(__dirname, '..', 'src', 'theme', 'plugins', family, 'tokens.ts')).default;
 }
 
 test('splitIntradaySeries separates premarket and postmarket prices from regular prices', () => {
@@ -385,6 +393,10 @@ test('buildGridOptions enables floating no-gravity layout behavior', () => {
 });
 
 test('calculateCellHeight sizes rows from available grid height', () => {
+  const lengths = loadApp();
+  assert.equal(lengths.cssLengthInPixels('0.5rem', '14px', '16px'), 8);
+  assert.equal(lengths.cssLengthInPixels('0.75rem', '14px', '20px'), 15);
+  assert.equal(lengths.cssLengthInPixels('12px', '14px', '16px'), 12);
   const app = loadApp();
 
   assert.equal(app.calculateCellHeight(720, 9), 80);
@@ -690,79 +702,71 @@ test('dropdown menus choose the side with less clipping when neither side fully 
   }), 'right');
 });
 
-test('theme family preserves the Momentum display name', () => {
-  const preferences = fs.readFileSync(path.join(__dirname, '..', 'src', 'theme', 'preferences.ts'), 'utf8');
-  assert.match(preferences, /webex: 'Cisco Momentum'/);
-  assert.doesNotMatch(preferences, /Cisco Webex/);
+test('theme family preserves the saved Momentum identity and display name', () => {
+  const registry = fs.readFileSync(path.join(__dirname, '..', 'src/theme/plugins/momentum/index.ts'), 'utf8');
+  assert.match(registry, /id: 'webex'/);
+  assert.match(registry, /label: 'Cisco Momentum'/);
+  assert.doesNotMatch(registry, /Cisco Webex/);
 });
 
-test('webex theme CSS uses Momentum stable token values', () => {
-  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'styles.css'), 'utf8');
-
-  assert.match(css, /Cisco Momentum/);
-  assert.match(css, /body\.theme-webex\s*\{[\s\S]*--bg:\s*#000000;/);
-  assert.match(css, /body\.theme-webex\s*\{[\s\S]*--surface:\s*#1a1a1a;/);
-  assert.match(css, /body\.theme-webex\s*\{[\s\S]*--text:\s*#fffffff2;/);
-  assert.match(css, /body\.theme-webex\s*\{[\s\S]*--accent:\s*#3492eb;/);
-  assert.match(css, /body\.theme-webex\s*\{[\s\S]*--green:\s*#3cc29a;/);
-  assert.match(css, /body\.theme-webex\s*\{[\s\S]*--red:\s*#fc8b98;/);
-  assert.match(css, /body\.theme-webex\s*\{[\s\S]*--font:\s*Momentum, Inter, Arial, 'Helvetica Neue', Helvetica, sans-serif;/);
-  assert.match(css, /body\.theme-webex\s*\{[\s\S]*--card-blur:\s*blur\(10px\);/);
-  assert.match(css, /body\.theme-webex\.mode-light\s*\{[\s\S]*--bg:\s*#ffffff;/);
-  assert.match(css, /body\.theme-webex\.mode-light\s*\{[\s\S]*--surface:\s*#f7f7f7;/);
-  assert.match(css, /body\.theme-webex\.mode-light\s*\{[\s\S]*--text:\s*#000000f2;/);
-  assert.match(css, /body\.theme-webex\.mode-light\s*\{[\s\S]*--accent:\s*#1170cf;/);
+test('Momentum token mappings resolve in every published stable mode', () => {
+  const loadThemeModule = require('./load-theme.cjs');
+  const modes = loadThemeModule('src/theme/plugins/momentum/tokens.ts').default;
+  const tokenRoot = path.join(__dirname, '..', 'node_modules/@momentum-design/tokens/dist/css');
+  const utilities = ['typography', 'elevation', 'motion', 'effect']
+    .map(name => fs.readFileSync(path.join(tokenRoot, name, 'complete.css'), 'utf8')).join('\n');
+  const references = new Set(Object.values(modes.light).flatMap(value => [...value.matchAll(/var\((--mds-[a-z0-9-]+)/g)].map(match => match[1])));
+  for (const mode of ['light-stable', 'dark-stable', 'hc-light-stable', 'hc-dark-stable']) {
+    const css = fs.readFileSync(path.join(tokenRoot, 'theme/webex', `${mode}.css`), 'utf8') + utilities;
+    for (const reference of references) assert.ok(css.includes(`${reference}:`), `${reference} missing from ${mode}`);
+  }
+  assert.equal(modes.light['--card-blur'], 'none');
+  assert.equal(modes.light['--accent'], 'var(--mds-color-theme-text-accent-normal)');
+  assert.equal(modes.light['--focus-ring'], '2px solid var(--mds-color-theme-focus-default-1)');
 });
 
-test('carbon theme CSS uses IBM Carbon theme tokens and flat layers', () => {
-  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'styles.css'), 'utf8');
-
-  assert.match(css, /getdesign\.md\/ibm\/design-md/);
-  assert.match(css, /body\.theme-carbon\s*\{[\s\S]*--bg:\s*#161616;/);
-  assert.match(css, /body\.theme-carbon\s*\{[\s\S]*--surface:\s*#262626;/);
-  assert.match(css, /body\.theme-carbon\s*\{[\s\S]*--surface-hi:\s*#393939;/);
-  assert.match(css, /body\.theme-carbon\s*\{[\s\S]*--text:\s*#f4f4f4;/);
-  assert.match(css, /body\.theme-carbon\s*\{[\s\S]*--accent:\s*#4589ff;/);
-  assert.match(css, /body\.theme-carbon\s*\{[\s\S]*--card-blur:\s*none;/);
-  assert.match(css, /body\.theme-carbon\s*\{[\s\S]*--hdr-blur:\s*none;/);
-  assert.match(css, /body\.theme-carbon\s*\{[\s\S]*--menu-shadow:\s*none;/);
-  assert.match(css, /body\.theme-carbon\s*\{[\s\S]*--font:\s*'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, '\.SFNSText-Regular', sans-serif;/);
-  assert.match(css, /body\.theme-carbon\.mode-light\s*\{[\s\S]*--bg:\s*#ffffff;/);
-  assert.match(css, /body\.theme-carbon\.mode-light\s*\{[\s\S]*--surface:\s*#f4f4f4;/);
-  assert.match(css, /body\.theme-carbon\.mode-light\s*\{[\s\S]*--surface-hi:\s*#ffffff;/);
-  assert.match(css, /body\.theme-carbon\.mode-light\s*\{[\s\S]*--text:\s*#161616;/);
-  assert.match(css, /body\.theme-carbon\.mode-light\s*\{[\s\S]*--accent:\s*#0f62fe;/);
+test('carbon theme preserves IBM Carbon token values and flat layers', () => {
+  const { dark, light } = loadThemeTokens('carbon');
+  assert.equal(dark['--bg'], '#161616');
+  assert.equal(dark['--surface'], '#262626');
+  assert.equal(dark['--surface-hi'], '#393939');
+  assert.equal(dark['--text'], '#f4f4f4');
+  assert.equal(dark['--accent'], '#4589ff');
+  assert.equal(dark['--card-blur'], 'none');
+  assert.equal(dark['--hdr-blur'], 'none');
+  assert.equal(dark['--menu-shadow'], 'none');
+  assert.equal(dark['--font'], "'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', sans-serif");
+  assert.equal(light['--bg'], '#ffffff');
+  assert.equal(light['--surface'], '#f4f4f4');
+  assert.equal(light['--surface-hi'], '#ffffff');
+  assert.equal(light['--text'], '#161616');
+  assert.equal(light['--accent'], '#0f62fe');
 });
 
-test('glass theme CSS uses Apple Liquid Glass references and system colors', () => {
-  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'styles.css'), 'utf8');
-  const dark = cssRuleBlock(css, 'body.theme-glass');
-  const light = cssRuleBlock(css, 'body.theme-glass.mode-light');
-
-  assert.match(css, /getdesign\.md\/apple\/design-md/);
-  assert.match(dark, /--bg:\s*#000000;/);
-  assert.match(dark, /--text:\s*#f5f5f7;/);
-  assert.match(dark, /--accent:\s*#0a84ff;/);
-  assert.match(dark, /--green:\s*#30d158;/);
-  assert.match(dark, /--red:\s*#ff453a;/);
-  assert.match(dark, /--hdr-blur:\s*blur\(24px\);/);
-  assert.match(dark, /--pill-blur:\s*blur\(18px\);/);
-  assert.match(dark, /--title-tracking:\s*0px;/);
-  assert.match(light, /--bg:\s*#f5f5f7;/);
-  assert.match(light, /--text:\s*#1d1d1f;/);
-  assert.match(light, /--accent:\s*#007aff;/);
-  assert.match(light, /--green:\s*#34c759;/);
-  assert.match(light, /--red:\s*#ff3b30;/);
-  assert.match(light, /--after-hours:\s*#ffcc00;/);
+test('glass theme preserves Apple Liquid Glass system colors', () => {
+  const { dark, light } = loadThemeTokens('glass');
+  assert.equal(dark['--bg'], '#000000');
+  assert.equal(dark['--text'], '#f5f5f7');
+  assert.equal(dark['--accent'], '#0a84ff');
+  assert.equal(dark['--green'], '#30d158');
+  assert.equal(dark['--red'], '#ff453a');
+  assert.equal(dark['--hdr-blur'], 'blur(24px)');
+  assert.equal(dark['--pill-blur'], 'blur(18px)');
+  assert.equal(dark['--title-tracking'], '0px');
+  assert.equal(light['--bg'], '#f5f5f7');
+  assert.equal(light['--text'], '#1d1d1f');
+  assert.equal(light['--accent'], '#007aff');
+  assert.equal(light['--green'], '#34c759');
+  assert.equal(light['--red'], '#ff3b30');
+  assert.equal(light['--after-hours'], '#ffcc00');
 });
 
 test('glass theme gives dropdowns a dense blurred Liquid Glass surface', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'styles.css'), 'utf8');
-  const dark = cssRuleBlock(css, 'body.theme-glass');
-
-  assert.match(dark, /--menu-bg:\s*linear-gradient\(175deg, rgba\(44,38,74,\.92\) 0%, rgba\(31,28,58,\.86\) 100%\);/);
-  assert.match(dark, /--menu-blur:\s*blur\(36px\) saturate\(180%\);/);
-  assert.match(dark, /--menu-shadow:\s*0 24px 64px rgba\(0,0,0,\.58\), inset 0 \.5px 0 rgba\(255,255,255,\.18\);/);
+  const { dark } = loadThemeTokens('glass');
+  assert.equal(dark['--menu-bg'], 'linear-gradient(175deg, rgba(44,38,74,.92) 0%, rgba(31,28,58,.86) 100%)');
+  assert.equal(dark['--menu-blur'], 'blur(36px) saturate(180%)');
+  assert.equal(dark['--menu-shadow'], '0 24px 64px rgba(0,0,0,.58), inset 0 .5px 0 rgba(255,255,255,.18)');
   assert.match(css, /\.theme-menu,[\s\S]*\.widget-menu\s*\{[\s\S]*background:\s*var\(--menu-bg, var\(--surface-hi\)\);/);
   assert.match(css, /\.theme-menu,[\s\S]*\.widget-menu\s*\{[\s\S]*backdrop-filter:\s*var\(--menu-blur, blur\(24px\)\);/);
   assert.match(css, /\.ticker-panel\s*\{[\s\S]*background:\s*var\(--menu-bg, var\(--surface-hi\)\);/);
@@ -770,12 +774,10 @@ test('glass theme gives dropdowns a dense blurred Liquid Glass surface', () => {
 });
 
 test('glass theme avoids live backdrop blur on large chart cards', () => {
-  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'styles.css'), 'utf8');
-  const dark = cssRuleBlock(css, 'body.theme-glass');
-
-  assert.match(dark, /--card-blur:\s*none;/);
-  assert.match(dark, /--hdr-blur:\s*blur\(24px\);/);
-  assert.match(dark, /--menu-blur:\s*blur\(36px\) saturate\(180%\);/);
+  const { dark } = loadThemeTokens('glass');
+  assert.equal(dark['--card-blur'], 'none');
+  assert.equal(dark['--hdr-blur'], 'blur(24px)');
+  assert.equal(dark['--menu-blur'], 'blur(36px) saturate(180%)');
 });
 
 // Regression: React teardown and stalled bodies must release provider work.

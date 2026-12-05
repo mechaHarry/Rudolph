@@ -41,8 +41,8 @@ package.json / package-lock.json  Versioned dependency and script definitions
 src/
   entrypoints/newtab/           HTML entrypoint, React root, and App
   components/                  Header, ThemeMenu, DashboardWorkspace/chart widgets
-  theme/                       Typed preferences and React ThemeProvider/useTheme
-  assets/styles.css            Existing theme tokens and dashboard styles
+  theme/                       Theme contract, registry, plugins, and React state
+  assets/styles.css            Shared dashboard layout and component styles
   legacy/dashboard.js          Lifecycle adapter for data, charts, grid, and bookmarks
 public/icons/                  Static extension icons copied by WXT
 test/                          Existing behavior and packaging regressions
@@ -51,6 +51,12 @@ test/                          Existing behavior and packaging regressions
 WXT uses its official `@wxt-dev/module-react` module and file-based new-tab entrypoint. Source modules and CSS are bundled locally; extension pages do not load executable code from a CDN. `public/` contains only static assets. Permissions are defined in `wxt.config.ts`; the generated manifest stays out of source control.
 
 React owns the page shell, reusable widget markup, theme controls, and appearance state. `ThemeProvider` preserves existing local preference keys, migrates previous light/dark preferences, follows system appearance in **Auto**, and synchronizes changes across open tabs. `ThemeMenu` uses controlled state and native buttons with pressed states, outside-click dismissal, and Escape/focus handling. Theme selection does not remount the dashboard or interrupt pending data requests.
+
+Themes are reviewed, locally bundled plugins. Contract version 1 requires complete light/dark values for 55 semantic tokens plus React button and popup-surface presentation slots. The registry derives picker choices and validates package versions, required offers, and unique IDs. Theme changes replace owned tokens/classes while preserving application state. See [the theme plugin contract](docs/theme-plugins.md) for ownership rules and how to add a package.
+
+The Cisco Momentum plugin replaces the former copied palette with official `@momentum-design/tokens` 0.18.0 and locally bundled Momentum/Inter fonts 0.2.6. Its saved ID remains `webex`. It includes stable light/dark and forced-colors mode classes, semantic interaction/focus states, reduced motion, and local React presentation adapters. These adapters are distinct from Cisco's official React wrappers, which remain a candidate. The other five themes retain their existing visuals in separate modules.
+
+[React UX and theme component candidates](docs/react-component-candidates.md) records the researched alternatives for every current interaction and theme. Those component suites have not been installed or applied. [The Momentum source review](docs/momentum-source-review.md) documents public-site coverage, verified imports, licensing, and review limits.
 
 The existing chart, news, watchlist, bookmarks, and GridStack behaviors live in an explicit adapter while those features are migrated to React components incrementally. Stable memoized components give the adapter ownership of chart/news leaf content and widget positions. Each mount creates fresh runtime state; cleanup aborts requests, clears timers and animation frames, removes listeners, destroys charts and GridStack, and removes temporary tooltips and popovers. The adapter is loaded asynchronously after the shell renders; importing it starts no data loading or DOM work.
 
@@ -83,13 +89,13 @@ npm run build
 npm audit
 ```
 
-The regression suite covers existing extended-hours calculations, provider backoff, saved layouts, URL/news handling, theme tokens, runtime disposal, and packaging. New regression tests focus on lifecycle cleanup and preventing source/private files from entering the extension ZIP.
+The regression suite covers existing extended-hours calculations, provider backoff, saved layouts, URL/news handling, theme tokens, runtime disposal, and packaging. Theme regressions protect saved IDs, complete contracts, vendor-class/token cleanup, React wrapper compatibility, and real upstream token references. The package includes Momentum MIT and Inter OFL notices in `public/notices/` alongside the locally emitted font asset.
 
 For a manual smoke test, load the production extension, switch theme families and appearance, reload a tab to check persistence, search/select a symbol, close and restore a chart, resize a widget, refresh news, and navigate a nested bookmark folder. The theme menu should work even when data is unavailable. For any Playwright browser simulation, pass `--disable-features=MacAppCodeSignClone` in browser launch arguments.
 
 ## Packaging and releases
 
-`VERSION` and `package.json` must contain the same semantic version. WXT derives the generated manifest version from `package.json`. Version **1.2.0** introduces the WXT/React foundation; **1.2.1** places generated extensions in the visible `build/` directory for Chrome’s folder picker.
+`VERSION` and `package.json` must contain the same semantic version. WXT derives the generated manifest version from `package.json`. Version **1.4.2** fits the Fed rate and inflation badges into the header’s standard control height. Generated extensions remain in the visible `build/` directory for Chrome’s folder picker.
 
 ```bash
 npm run zip

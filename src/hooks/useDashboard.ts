@@ -4,7 +4,7 @@ import { useTheme } from '../theme/ThemeProvider';
 // The UI renders first. Loading chart/grid code and fetching market data never
 // gates the theme controls or their skeletons.
 export function useDashboard() {
-  const { family, resolvedAppearance } = useTheme();
+  const { family, resolvedAppearance, forcedColors } = useTheme();
   const refresh = useRef<(() => void) | undefined>(undefined);
   const [error, setError] = useState(false);
 
@@ -27,6 +27,6 @@ export function useDashboard() {
     };
   }, []);
 
-  useEffect(() => { refresh.current?.(); }, [family, resolvedAppearance]);
+  useEffect(() => { refresh.current?.(); }, [family, resolvedAppearance, forcedColors]);
   return error;
 }

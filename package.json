@@ -1,9 +1,11 @@
 {
   "name": "rudolph",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "description": "A customizable market dashboard for every new tab.",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "wxt",
     "dev:manual": "wxt --config wxt.manual.config.ts",
@@ -14,6 +16,8 @@
     "prepare": "wxt prepare"
   },
   "dependencies": {
+    "@momentum-design/fonts": "0.2.6",
+    "@momentum-design/tokens": "0.18.0",
     "chart.js": "4.6.1",
     "gridstack": "12.6.0",
     "react": "19.3.1",

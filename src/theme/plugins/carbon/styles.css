@@ -1,0 +1,78 @@
+/* IBM Carbon-inspired compatibility theme. Original references: getdesign.md/ibm/design-md and carbondesignsystem.com.
+   Effects that cannot be expressed through the semantic token contract. */
+body.theme-carbon header {
+  border: 1px solid var(--border);
+  min-height: 48px;
+}
+
+body.theme-carbon .hdr-ticker,
+body.theme-carbon .hdr-controls,
+body.theme-carbon .hdr-price,
+body.theme-carbon .hdr-meta {
+  padding-left: 16px;
+  border-left: 1px solid var(--border);
+}
+
+body.theme-carbon .card {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+body.theme-carbon .card:hover {
+  box-shadow: none;
+  background: #2a2a2a;
+}
+
+body.theme-carbon .stat-pill {
+  border-radius: var(--radius-pill);
+  background: #393939;
+}
+
+body.theme-carbon .stat-pill.stat-up {
+  background: rgba(66,190,101,.16);
+}
+
+body.theme-carbon .stat-pill.stat-down {
+  background: rgba(250,77,86,.16);
+}
+
+body.theme-carbon .stat-pill.stat-prior {
+  background: rgba(69,137,255,.16);
+}
+
+body.theme-carbon .card-header h2 {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.32px;
+}
+
+body.theme-carbon .ticker-btn,
+body.theme-carbon .icon-btn {
+  border-radius: 0;
+}
+
+body.theme-carbon .ticker-panel,
+body.theme-carbon .theme-menu,
+body.theme-carbon .widget-menu {
+  border-radius: 0;
+}
+
+body.theme-carbon.mode-light .card:hover {
+  background: #ffffff;
+}
+
+body.theme-carbon.mode-light .stat-pill {
+  background: #e0e0e0;
+}
+
+body.theme-carbon.mode-light .stat-pill.stat-up {
+  background: rgba(25,128,56,.12);
+}
+
+body.theme-carbon.mode-light .stat-pill.stat-down {
+  background: rgba(218,30,40,.12);
+}
+
+body.theme-carbon.mode-light .stat-pill.stat-prior {
+  background: rgba(15,98,254,.12);
+}

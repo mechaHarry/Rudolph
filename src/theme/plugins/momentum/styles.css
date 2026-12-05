@@ -1,0 +1,101 @@
+/* Cisco Momentum stable Webex adapter. Color, dimensions, typography, motion,
+   elevation, and focus are resolved from @momentum-design/tokens 0.18.0. */
+body.theme-webex {
+  font-size: var(--mds-font-size-body-midsize);
+  line-height: var(--mds-font-lineheight-body-midsize);
+}
+
+body.theme-webex :is(.card-header h2, .news-header h2) {
+  font-size: var(--mds-font-size-body-midsize);
+  line-height: var(--mds-font-lineheight-body-midsize);
+}
+
+body.theme-webex :is(.theme-menu, .widget-menu, .ticker-panel, .bookmark-menu, .chart-tooltip) {
+  filter: var(--mds-elevation-2);
+}
+
+body.theme-webex :is(button, input, a) {
+  transition-duration: var(--motion-dur);
+  transition-timing-function: var(--motion-ease);
+}
+
+body.theme-webex :is(button, input, a):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 2px var(--mds-color-theme-focus-default-0),
+    0 0 0 4px var(--mds-color-theme-focus-default-2);
+}
+
+body.theme-webex :is(.momentum-button, .icon-btn, .bookmark-root-btn, .ticker-btn, .news-refresh-btn, .bookmark-menu-item) {
+  min-height: 32px;
+  color: var(--text);
+  background-color: var(--mds-color-theme-button-secondary-normal);
+  border-color: var(--mds-color-theme-outline-button-normal);
+  border-radius: var(--radius-btn);
+}
+
+body.theme-webex :is(.momentum-button, .icon-btn, .bookmark-root-btn, .ticker-btn, .news-refresh-btn, .bookmark-menu-item):hover:not(:disabled) {
+  background-color: var(--control-hover-bg);
+  color: var(--text);
+}
+
+body.theme-webex :is(.momentum-button, .icon-btn, .bookmark-root-btn, .ticker-btn, .news-refresh-btn, .bookmark-menu-item):active:not(:disabled) {
+  background-color: var(--control-pressed-bg);
+}
+
+body.theme-webex .momentum-button[aria-pressed="true"]:not(:disabled) {
+  color: var(--text);
+  background: var(--mds-color-theme-button-secondary-active-normal);
+}
+
+body.theme-webex .momentum-button[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--mds-color-theme-button-secondary-active-hover);
+}
+
+body.theme-webex .momentum-button[aria-pressed="true"]:active:not(:disabled) {
+  background: var(--mds-color-theme-button-secondary-active-pressed);
+}
+
+body.theme-webex button:disabled,
+body.theme-webex .theme-menu .momentum-button:disabled {
+  color: var(--control-disabled-text);
+  background: var(--control-disabled-bg);
+  opacity: 1;
+  cursor: default;
+}
+
+body.theme-webex .ticker-search {
+  border-color: var(--mds-color-theme-outline-input-normal);
+  background: var(--mds-color-theme-background-solid-primary-normal);
+}
+
+body.theme-webex .news-card:is(:hover, :focus-visible) {
+  border-color: var(--mds-color-theme-outline-primary-normal);
+  background: var(--mds-color-theme-background-primary-hover);
+}
+
+body.theme-webex :is(.news-title, .news-summary, .news-meta, .news-eyebrow, .stat-label) {
+  opacity: 1;
+}
+
+body.theme-webex :is(.news-summary, .news-meta, .news-eyebrow, .stat-label) {
+  color: var(--mds-color-theme-text-secondary-normal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-webex *, body.theme-webex *::before, body.theme-webex *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  body.theme-webex :is(button, input, a):focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+  body.theme-webex :is(.card, header, .theme-menu, .widget-menu, .ticker-panel, .bookmark-menu) {
+    border: 1px solid CanvasText;
+    filter: none;
+  }
+}

@@ -1,0 +1,38 @@
+/* Windows Fluent 2-inspired compatibility theme. Original reference: fluent2.microsoft.design.
+   Effects that cannot be expressed through the semantic token contract. */
+body.theme-fluent header {
+  border: 1px solid rgba(255,255,255,.0837);
+}
+
+body.theme-fluent .card {
+  border: 1px solid rgba(255,255,255,.0698);
+  border-top: 1px solid rgba(255,255,255,.0837);
+}
+
+body.theme-fluent .card:hover {
+  box-shadow: 0 4px 8px rgba(0,0,0,.28), 0 0 2px rgba(0,0,0,.24);
+  border-color: rgba(255,255,255,.0837);
+}
+
+body.theme-fluent .stat-pill {
+  border-radius: 10000px;
+}
+
+body.theme-fluent .ticker-btn,
+body.theme-fluent .icon-btn {
+  border-radius: 4px;
+}
+
+body.theme-fluent.mode-light header {
+  border: 1px solid rgba(0,0,0,.12);
+}
+
+body.theme-fluent.mode-light .card {
+  border: 1px solid rgba(0,0,0,.10);
+  border-top: 1px solid rgba(0,0,0,.08);
+}
+
+body.theme-fluent.mode-light .card:hover {
+  box-shadow: 0 4px 8px rgba(0,0,0,.12), 0 0 2px rgba(0,0,0,.08);
+  border-color: rgba(0,0,0,.14);
+}
