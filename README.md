@@ -66,6 +66,7 @@ Header, news, and chart skeletons reserve space while requests run independently
 
 - Live watchlist with search and removable tracked symbols.
 - Regular and extended-hours quote summaries and chart segments.
+- Header badges for the U.S. federal funds target range and 12-month CPI inflation, with observation dates and source links.
 - Hour, day, month, year, and all-time Chart.js views.
 - Draggable, resizable, hideable GridStack widgets with saved layouts.
 - Contextual news with manual and five-minute refresh and older-story loading.
@@ -74,7 +75,11 @@ Header, news, and chart skeletons reserve space while requests run independently
 
 ## Data and privacy
 
-Quotes and fresh headlines come from Yahoo Finance; older headline history comes from Google News. Only their public hosts are granted access in `wxt.config.ts`. API requests retain bounded retries, exponential backoff with jitter, provider cooldowns, and `Retry-After` handling. Each request has a 15-second deadline covering its response body, polling jobs cannot overlap themselves, and per-provider response caches are bounded. Failed requests leave usable controls and unavailable states. The existing hourly demo fallback is retained and explicitly labels its synthetic quote as **demo**; it is not a live market quote.
+Quotes and fresh headlines come from Yahoo Finance, and older headline history comes from Google News. Market requests use exponential backoff with jitter, provider cooldowns, `Retry-After` handling, and a 15-second deadline that covers the response body. The hourly fallback labels its synthetic quote as **demo**.
+
+The economic badges fetch public FRED CSV data independently of the market dashboard. The Fed badge pairs the daily lower and upper bounds (`DFEDTARL` and `DFEDTARU`). The inflation badge compares the BLS all-items, unadjusted CPI-U (`CPIAUCNS`) with the same month a year earlier and displays the latest month with both observations available. Each badge reserves space while loading, refreshes hourly while visible, and uses exponential backoff and `Retry-After` on failure. It labels the last successful reading if a refresh fails.
+
+FRED access is optional. If the badges prompt you to **Enable economic data**, select it and approve access to `fred.stlouisfed.org` in Chrome. The extension checks for that grant before fetching the badges. If you are updating a local build, reload Rudolph in `chrome://extensions` and open a fresh tab before enabling the badges.
 
 The extension requests only the `bookmarks` permission. Bookmarks stay in Chrome and are neither transmitted nor persisted by Rudolph. External article and bookmark URLs are validated, and links opened in a new tab use `noopener noreferrer`. The old third-party CORS proxy fallback has been removed. Live data and bookmarks should be verified inside the extension; an ordinary HTTP preview lacks extension host permissions and the Chrome Bookmarks API.
 

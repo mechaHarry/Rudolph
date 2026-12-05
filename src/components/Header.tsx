@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { EconomicBadges } from './EconomicBadges';
 import { ThemeMenu } from './ThemeMenu';
 
 // Stable leaves are managed by the dashboard adapter until each feature is migrated.
@@ -39,6 +40,8 @@ export const Header = memo(function Header() {
     <span><span className="live-dot"></span>&nbsp; Live</span>
     <span id="clock"></span>
   </div>
+
+  <EconomicBadges />
 
   <div className="hdr-controls">
     <div className="widget-menu-wrap" id="widget-menu-wrap">

@@ -1,4 +1,5 @@
 import { defineConfig } from 'wxt';
+import { fredHostPermission } from './src/data/fredHost';
 
 export default defineConfig({
   srcDir: 'src',
@@ -13,6 +14,7 @@ export default defineConfig({
       'https://query1.finance.yahoo.com/*',
       'https://news.google.com/*',
     ],
+    optional_host_permissions: [fredHostPermission],
     icons: { 16: 'icons/icon16.png', 48: 'icons/icon48.png', 128: 'icons/icon128.png' },
   },
   webExt: {

@@ -58,6 +58,7 @@ header {
   z-index: 300;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--gap-hdr);
   margin-inline: var(--grid-edge-offset);
   padding: var(--pad-hdr);
@@ -659,6 +660,76 @@ header {
   font-weight: 600;
 }
 
+/* ── Economic indicators ─────────────────────── */
+.hdr-economy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.economic-badge {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 1px;
+  padding: 2px 6px;
+  min-block-size: 30px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.economic-badge-main {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-inline-size: 16ch;
+}
+
+.economic-badge strong {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+
+.economic-badge small { font-size: 10px; }
+.economic-badge:hover { border-color: var(--accent); }
+.economic-badge:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.economic-badge-skeleton { display: inline-block; inline-size: 5ch; block-size: 0.8em; }
+.economic-badge:first-child .economic-badge-main { min-inline-size: 19ch; }
+.economic-badge:first-child .economic-badge-skeleton { inline-size: 10ch; }
+
+.economic-access {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  min-block-size: 30px;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+.economic-access button {
+  min-block-size: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.economic-access button:disabled { cursor: wait; }
+.economic-access button:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+
 /* ── Meta / clock ─────────────────────────────── */
 .hdr-meta {
   display: flex;
@@ -1212,9 +1283,23 @@ main.grid-stack {
 }
 
 /* ── Responsive ──────────────────────────────── */
+@media (max-width: 1100px) {
+  header { gap: 8px; }
+  header .hdr-meta { display: none; }
+
+  .bookmark-root-btn { width: 32px; padding-inline: 0; }
+  .bookmark-root-btn span { display: none; }
+
+  .economic-badge-main { display: grid; gap: 0; }
+  .economic-badge-main,
+  .economic-badge:first-child .economic-badge-main { min-inline-size: 0; }
+  .economic-badge strong { margin-inline-start: 0; }
+  .economic-badge small { display: none; }
+}
+
 @media (max-width: 860px) {
-  header { flex-wrap: wrap; gap: 10px; padding: 10px 16px; }
-  .hdr-bookmarks, .hdr-ticker, .hdr-price, .hdr-controls, .hdr-meta { border-left: none; padding-left: 0; }
+  header { padding: 10px 16px; }
+  .hdr-bookmarks, .hdr-ticker, .hdr-price, .hdr-controls { border-left: none; padding-inline: 0; }
   .card-header {
     align-items: flex-start;
     flex-wrap: wrap;
